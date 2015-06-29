@@ -1,0 +1,24 @@
+{
+  "name": "grailed-app",
+  "version": "1.0.0",
+  "description": "API for the www.grailed.com website",
+  "main": "app.js",
+  "dependencies": {
+    "phantom": "^0.7.2",
+    "scotch": "^0.2.2"
+  },
+  "devDependencies": {},
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git://github.com/alexgodard/grailed-api.git"
+  },
+  "author": "Alexandre Godard",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/alexgodard/grailed-api/issues"
+  },
+  "homepage": "https://github.com/alexgodard/grailed-api#readme"
+}
