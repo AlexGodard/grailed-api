@@ -28,6 +28,11 @@ app.get('/listings/:id', function(req, res) {
   });
 });
 
+app.get('/', function(req, res) {
+  // Query to website for data
+  res.send("Hello World!");
+});
+
 app.listen(8080);
 
 function parseListing($, callback) {

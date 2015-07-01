@@ -4,8 +4,9 @@
   "description": "API for the www.grailed.com website",
   "main": "app.js",
   "dependencies": {
-    "phantom": "^0.7.2",
-    "scotch": "^0.2.2"
+    "express": "~4",
+    "request": "~2",
+    "cheerio": "~0"
   },
   "devDependencies": {},
   "scripts": {
