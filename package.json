@@ -4,12 +4,20 @@
   "description": "API for the www.grailed.com website",
   "main": "app.js",
   "dependencies": {
+<<<<<<< HEAD
     "body-parser": "^1.13.2",
+=======
+>>>>>>> 2365cd90feed9e9d8a0f48c58904dd88851ff475
     "cheerio": "~0",
     "express": "~4",
     "mongoose": "^4.0.6",
     "node-schedule": "^0.2.9",
+<<<<<<< HEAD
     "request": "~2"
+=======
+    "request": "~2",
+    "sails": "^0.11.0"
+>>>>>>> 2365cd90feed9e9d8a0f48c58904dd88851ff475
   },
   "devDependencies": {},
   "scripts": {
