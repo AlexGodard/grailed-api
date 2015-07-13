@@ -3,7 +3,126 @@ var express = require('express'),
   router = express.Router(),
   request = require('request'),
   Listing = require('../models/listing'),
-  cheerio = require('cheerio');
+  cheerio = require('cheerio'),
+  querystring = require('querystring');
+
+router.get('/page/:number', function(req, res) {
+  // Query string params parsing
+  // filters[categories][tops][]=xxs&filters[categories][tops][]=xs&
+  // /?sorting=defa&designers=88&designers=2&categories=tops_xss_xs-pants_32_34-belts
+  var designers, locations = 'all';
+  var sizes, key;
+  var categories = {};
+  if (req.query.designers)
+    designers = req.query.designers;
+  if (req.query.categories) {
+    var splitCategories = req.query.categories;
+    if (typeof splitCategories == Array) {
+      for (var i = 0; i < splitCategories.length; i++) {
+        sizes = splitCategories[i].split('-');
+        key = sizes.shift();
+        // Remove category from sizes array
+        categories[key] = sizes;
+      }
+    } else {
+      sizes = splitCategories.split('-');
+      key = sizes.shift();
+      categories[key] = sizes;
+    }
+  }
+  if (req.query.locations)
+    locations = req.query.locations;
+
+  // Construct the query string
+  var queryString = {};
+  /*if (designers && designers.length === 1) {
+    queryString['filters[designers]'] = designers;
+  } else {
+    queryString['filters[designers][]'] = designers;
+  }*/
+  queryString.category_page = req.params.number;
+  queryString.sorting = req.query.sorting || 'defa';
+  queryString['filters[designers][]'] = designers || 'all';
+  if (Object.keys(categories).length) {
+    // If tops has no sizes, show all tops, but nothing else
+    if (categories.tops) {
+      if (categories.tops.length > 0)
+        queryString['filters[categories][tops][]'] = categories.tops;
+      else {
+        queryString['filters[categories][tops]'] = 'all';
+      }
+    }
+    if (categories.bottoms) {
+      if (categories.bottoms.length > 0)
+        queryString['filters[categories][bottoms][]'] = categories.bottoms;
+      else {
+        queryString['filters[categories][bottoms]'] = 'all';
+      }
+    }
+    if (categories.outerwear) {
+      if (categories.outerwear.length > 0)
+        queryString['filters[categories][outerwear][]'] = categories.outerwear;
+      else {
+        queryString['filters[categories][outerwear]'] = 'all';
+      }
+    }
+    if (categories['raw+denim']) {
+      if (categories['raw+denim'].length > 0)
+        queryString['filters[categories][raw+denim][]'] = categories[
+          'raw+denim'];
+      else {
+        queryString['filters[categories][raw+denim]'] = 'all';
+      }
+    }
+    if (categories.footwear) {
+      if (categories.footwear.length > 0)
+        queryString['filters[categories][footwear][]'] = categories.footwear;
+      else {
+        queryString['filters[categories][footwear]'] = 'all';
+      }
+    }
+    if (categories.accessories) {
+      if (categories.accessories.length > 0)
+        queryString['filters[categories][accessories][]'] = categories.accessories;
+      else {
+        queryString['filters[categories][accessories]'] = 'all';
+      }
+    }
+    if (categories.suiting) {
+      if (categories.suiting.length > 0)
+        queryString['filters[categories][suiting][]'] = categories.suiting;
+      else {
+        queryString['filters[categories][suiting]'] = 'all';
+      }
+    }
+  } else {
+    queryString['filters[categories]'] = 'all';
+  }
+
+  if (locations !== 'all') {
+    queryString['filters[locations][]'] = locations;
+  } else {
+    queryString['filters[locations]'] = locations;
+  }
+
+  var options = {
+    url: 'http://www.grailed.com/?' + querystring.stringify(queryString),
+    headers: {
+      'Accept': 'text/javascript',
+      'X-Requested-With': 'XMLHttpRequest'
+    }
+  };
+  request(options, function(error, response, html) {
+    if (!error && response.statusCode == 200) {
+      var string = html.substring(html.indexOf("'append', ") + 10,
+        html.lastIndexOf(
+          "$('#pro") - 3);
+      res.send(JSON.parse(string));
+    } else {
+      res.send("Error : " + response.statusCode + "\n");
+    }
+  });
+});
 
 router.get('/:id', function(req, res) {
   // Query to website for data
