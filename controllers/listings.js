@@ -10,39 +10,43 @@ router.get('/page/:number', function(req, res) {
   // Query string params parsing
   // filters[categories][tops][]=xxs&filters[categories][tops][]=xs&
   // /?sorting=defa&designers=88&designers=2&categories=tops_xss_xs-pants_32_34-belts
-  var designers, locations = 'all';
+  var designers = 'all';
+  var locations = 'all';
   var sizes, key;
   var categories = {};
   if (req.query.designers)
     designers = req.query.designers;
   if (req.query.categories) {
     var splitCategories = req.query.categories;
-    if (typeof splitCategories == Array) {
+
+    if (typeof splitCategories === 'object') { // One/multiple cat, sizes
       for (var i = 0; i < splitCategories.length; i++) {
         sizes = splitCategories[i].split('-');
         key = sizes.shift();
         // Remove category from sizes array
         categories[key] = sizes;
       }
-    } else {
+    } else if (typeof splitCategories == 'string') { // One cat, no sizes
       sizes = splitCategories.split('-');
       key = sizes.shift();
       categories[key] = sizes;
     }
   }
+
   if (req.query.locations)
     locations = req.query.locations;
 
   // Construct the query string
   var queryString = {};
-  /*if (designers && designers.length === 1) {
+  if (designers == 'all') {
     queryString['filters[designers]'] = designers;
   } else {
     queryString['filters[designers][]'] = designers;
-  }*/
+  }
+
   queryString.category_page = req.params.number;
-  queryString.sorting = req.query.sorting || 'defa';
-  queryString['filters[designers][]'] = designers || 'all';
+  queryString.sorting = req.query
+    .sorting || 'defa';
   if (Object.keys(categories).length) {
     // If tops has no sizes, show all tops, but nothing else
     if (categories.tops) {
@@ -98,13 +102,13 @@ router.get('/page/:number', function(req, res) {
   } else {
     queryString['filters[categories]'] = 'all';
   }
-
+  // http://www.grailed.com/&sorting=defa&filters%5Bdesigners%5D=all&filters%5Bcategories%5D=all&filters%5Blocations%5D=all&_=1436916425545
+  // http://www.grailed.com/&sorting=defa&filters%5Bdesigners%5D=all&filters%5Bcategories%5D=all&filters%5Blocations%5D=all
   if (locations !== 'all') {
     queryString['filters[locations][]'] = locations;
   } else {
     queryString['filters[locations]'] = locations;
   }
-
   var options = {
     url: 'http://www.grailed.com/?' + querystring.stringify(queryString),
     headers: {
