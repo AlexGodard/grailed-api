@@ -23,6 +23,7 @@ var ListingSchema = new mongoose.Schema({
   canBuyNow: Boolean,
   canAskQuestion: Boolean,
   comments: [{
+    authorId: Number,
     elapsedTime: String,
     author: String,
     message: String

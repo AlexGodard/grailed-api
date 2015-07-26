@@ -199,10 +199,11 @@ function parse(html, id, callback) {
     // Rips off anything that is not a digit
     listing.salePrice = $('.showprice').text().replace(/[^0-9]/g,
       '');
-  } else {
+  } else if ($('.showprice div').length !== 0) {
     $('.showprice div').each(function(index, value) { // Price drops, not sold
       listing.priceDrops.push($(this).text().trim().slice(1));
     });
+  } else {
     // First and only price, not sold
     listing.priceDrops.push($('.showprice').text().replace(/[^0-9]/g, ''));
   }
@@ -253,11 +254,17 @@ function parse(html, id, callback) {
     var comment = {};
     comment.elapsedTime = $('.cdate', this).text().trim().replace(
       ' /', '');
-    var temp = $('.cusername', this).text().replace('BY', '').trim();
-    comment.author = temp.substring(0, temp.indexOf('\n'));
-    comment.message = $('.cmessage', this).text().trim().substring(
+    var cusername = $('.cusername', this);
+    comment.authorId = $('a', this).attr('href').substring(7, $('a', this).attr(
+      'href').indexOf('-'));
+    var temp = cusername.text().replace('BY', '').trim();
+    comment
+      .author = temp.substring(0, temp.indexOf('\n'));
+    comment.message = $(
+      '.cmessage', this).text().trim().substring(
       1, $('.cmessage', this).text().trim().length - 1);
-    listing.comments.push(comment);
+    listing.comments.push(
+      comment);
   });
 
   return callback(null, listing);
