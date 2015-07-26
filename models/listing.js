@@ -2,16 +2,15 @@ var mongoose = require('mongoose');
 
 var ListingSchema = new mongoose.Schema({
   id: Number,
-  seller_id: Number,
   title: String,
-  timeElapsed: String,
+  elapsedTime: String,
   photos: Array,
   designer: String,
   category: String,
   size: String,
   description: String,
   salePrice: Number,
-  priceHistory: Array,
+  priceDrops: Array,
   shippingTo: String,
   shippingPrice: Number,
   addedToFittingRoomCount: Number,
@@ -24,7 +23,7 @@ var ListingSchema = new mongoose.Schema({
   canBuyNow: Boolean,
   canAskQuestion: Boolean,
   comments: [{
-    timeElapsed: String,
+    elapsedTime: String,
     author: String,
     message: String
   }],

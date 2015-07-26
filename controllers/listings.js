@@ -8,8 +8,6 @@ var express = require('express'),
 
 router.get('/page/:number', function(req, res) {
   // Query string params parsing
-  // filters[categories][tops][]=xxs&filters[categories][tops][]=xs&
-  // /?sorting=defa&designers=88&designers=2&categories=tops_xss_xs-pants_32_34-belts
   var designers = 'all';
   var locations = 'all';
   var sizes, key;
@@ -36,7 +34,7 @@ router.get('/page/:number', function(req, res) {
   if (req.query.locations)
     locations = req.query.locations;
 
-  // Construct the query string
+  // Buidling the query string
   var queryString = {};
   if (designers == 'all') {
     queryString['filters[designers]'] = designers;
@@ -102,13 +100,14 @@ router.get('/page/:number', function(req, res) {
   } else {
     queryString['filters[categories]'] = 'all';
   }
-  // http://www.grailed.com/&sorting=defa&filters%5Bdesigners%5D=all&filters%5Bcategories%5D=all&filters%5Blocations%5D=all&_=1436916425545
-  // http://www.grailed.com/&sorting=defa&filters%5Bdesigners%5D=all&filters%5Bcategories%5D=all&filters%5Blocations%5D=all
+
   if (locations !== 'all') {
     queryString['filters[locations][]'] = locations;
   } else {
     queryString['filters[locations]'] = locations;
   }
+
+  // Preparing the request options
   var options = {
     url: 'http://www.grailed.com/?' + querystring.stringify(queryString),
     headers: {
@@ -118,6 +117,7 @@ router.get('/page/:number', function(req, res) {
   };
   request(options, function(error, response, html) {
     if (!error && response.statusCode == 200) {
+      // Response is not JSON but JavaScript with garbage. Have to filter this out
       var string = html.substring(html.indexOf("'append', ") + 10,
         html.lastIndexOf(
           "$('#pro") - 3);
@@ -182,7 +182,7 @@ function parse(html, id, callback) {
   }
   var listing = {};
   listing.id = id;
-  listing.elaspedTime = $('#showtime').text().trim();
+  listing.elapsedTime = $('#showtime').text().trim();
   listing.photos = [];
   $('.slides a').each(function(index, value) {
     listing.photos.push($(this).attr('href'));
@@ -193,20 +193,24 @@ function parse(html, id, callback) {
   listing.size = $('.showsize').text().trim().replace(
     '| Size ', '');
   listing.description = $('#showdd p').text().trim();
-  listing.priceHistory = [];
-  $('.showprice div').each(function(index, value) {
-    listing.priceHistory.push($(this).text().trim().slice(1));
-  });
-  if ($('.showprice').text().indexOf('(sale price)') != -1) {
+  listing.priceDrops = [];
+
+  if ($('.showprice').text().indexOf('(sale price)') != -1) { // Sold
     // Rips off anything that is not a digit
     listing.salePrice = $('.showprice').text().replace(/[^0-9]/g,
       '');
+  } else {
+    $('.showprice div').each(function(index, value) { // Price drops, not sold
+      listing.priceDrops.push($(this).text().trim().slice(1));
+    });
+    // First and only price, not sold
+    listing.priceDrops.push($('.showprice').text().replace(/[^0-9]/g, ''));
   }
   // Two possibilities : Fitting room + shipping text, or shipping text only
   if ($('#spacer').length) {
     var shippingText = $('#spacer')[0].nextSibling.nodeValue;
     listing.shippingTo = shippingText.substring(shippingText.indexOf(
-      'to ') + 3, shippingText.indexOf('.'));
+      'to ') + 3, shippingText.indexOf(' All'));
     listing.shippingPrice = shippingText.replace(/[^0-9]/g, '');
     listing.addedToFittingRoomCount = $('#purchaseprice').text().slice(
       0, $('#purchaseprice').text().indexOf(" ")).trim();
@@ -233,11 +237,11 @@ function parse(html, id, callback) {
   listing.canBuyNow = false;
   listing.canAskQuestion = false;
   $('#actionlinks a').each(function(index, value) {
-    switch ($(this).text()) {
-      case 'purchase':
+    switch ($(this).text().trim()) {
+      case 'Purchase With':
         listing.canBuyNow = true;
         break;
-      case 'make an offer':
+      case 'Make An Offer':
         listing.canMakeOffer = true;
         break;
       case 'ask a question':
@@ -247,7 +251,7 @@ function parse(html, id, callback) {
   listing.comments = [];
   $('#showcomments .comment').each(function(index, value) {
     var comment = {};
-    comment.timeElapsed = $('.cdate', this).text().trim().replace(
+    comment.elapsedTime = $('.cdate', this).text().trim().replace(
       ' /', '');
     var temp = $('.cusername', this).text().replace('BY', '').trim();
     comment.author = temp.substring(0, temp.indexOf('\n'));
