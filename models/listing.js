@@ -17,7 +17,12 @@ var ListingSchema = new mongoose.Schema({
   seller: {
     id: Number,
     username: String,
-    boughtAndSoldCount: Number
+    boughtAndSoldCount: Number,
+    itemAsDescribedScore: Number,
+    fastShipperScore: Number,
+    communicationScore: Number,
+    location: String,
+    heightAndWeight: String
   },
   canMakeOffer: Boolean,
   canBuyNow: Boolean,
