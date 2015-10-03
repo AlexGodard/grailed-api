@@ -183,6 +183,7 @@ function parse(html, id, callback) {
   var listing = {};
   listing.id = id;
   listing.elapsedTime = $('.listing-metadata-list span').eq(1).text().trim();
+  listing.bumpedTime = $('.listing-metadata-list span').eq(3).text().trim();
 
   listing.photos = [];
   $('.listing-photo-item img').each(function(index, value) {
@@ -191,13 +192,25 @@ function parse(html, id, callback) {
   listing.title = $('.title').text().substr(0, $('.title').text().indexOf('|'))
     .trim();
   listing.designer = $('.designer a').text();
-  listing.category = $('meta').eq(0).attr('content').substr($('meta').eq(0).attr(
-    'content').lastIndexOf(',') + 2);
+  /*listing.category = $('meta').eq(0).attr('content').substr($('meta').eq(0).attr(
+    'content').lastIndexOf(',') + 2);*/
   listing.size = $('.title').text().substr($('.title').text().indexOf('|') + 1)
-    .replace('Size ', '').trim();
+    .trim();
+
+  // Category isn't found anywhere in HTML document. Will detect category from
+  // item size.
+  // Size S-M-L etc. = TOPS & OUTERWEAR
+  // Size 6 to 15 = FOOTWEAR
+  // One size = ACCESSORIES
+  // Size 27, 29, 31, 33, 35
+  // Size 40L, 36S, 40R = Suiting
+  // Size 28, 30, 32, etc = can't detect. Could either be accessories or bottoms
+  ////////////// Will put bumped time instead.
 
 
-  listing.description = $('.listing-description p').html().trim();
+
+  listing.description = $('.listing-description').html().substr($(
+    '.listing-description').html().indexOf('<p>'));
   listing.priceDrops = [];
 
   if ($('.price-drops').text().indexOf('(sale price)') != -1) { // Sold
