@@ -45,8 +45,25 @@ router.get('/page/:number', function(req, res) {
    }
 
    queryString.category_page = req.params.number;
-   queryString.sorting = req.query.sorting || 'price_updated_at';
-   queryString.order = 'desc';
+   queryString.sort = req.query.sorting || 'price_updated_at';
+
+   switch (req.query.sorting){
+      case 'defa': queryString.sort = 'price_updated_at';
+         break;
+      case 'date': queryString.sort = 'created_at';
+         break;
+      case 'lowp': queryString.sort = 'price';
+         break;
+      case 'high': queryString.sort = 'price';
+         break;
+      case 'most': queryString.sort = 'nofollower';
+         break;
+   }
+   if (req.query.sorting == 'lowp')
+      queryString.order = 'asc';
+   else {
+      queryString.order = 'desc'
+   }
    if (Object.keys(categories).length) {
       // If tops has no sizes, show all tops, but nothing else
       if (categories.tops) {
