@@ -45,7 +45,8 @@ router.get('/page/:number', function(req, res) {
    }
 
    queryString.category_page = req.params.number;
-   queryString.sorting = req.query.sorting || 'defa';
+   queryString.sorting = req.query.sorting || 'price_updated_at';
+   queryString.order = 'desc';
    if (Object.keys(categories).length) {
       // If tops has no sizes, show all tops, but nothing else
       if (categories.tops) {
@@ -69,7 +70,6 @@ router.get('/page/:number', function(req, res) {
             queryString['filters[categories][outerwear]'] = 'all';
          }
       }
-      console.log(categories);
       if (categories['rawdenim']) {
          if (categories['rawdenim'].length > 0)
             queryString['filters[categories][raw\+denim][]'] = categories['rawdenim'];
@@ -108,9 +108,11 @@ router.get('/page/:number', function(req, res) {
       queryString['filters[locations]'] = locations;
    }
 
+   console.log(querystring.stringify(queryString));
+
    // Preparing the request options
    var options = {
-      url: 'http://www.grailed.com/?' + querystring.stringify(queryString).replace("%2B", "+"), // the "+" can't be encoded, %2B doesn't get results
+      url: 'http://www.grailed.com/api/listings/grailed?' + querystring.stringify(queryString).replace("%2B", "+"), // the "+" can't be encoded, %2B doesn't get results
       headers: {
          'Accept': 'text/javascript',
          'X-Requested-With': 'XMLHttpRequest'
@@ -119,9 +121,7 @@ router.get('/page/:number', function(req, res) {
    request(options, function(error, response, html) {
 
       if (!error && response.statusCode == 200) {
-         // Response is not JSON but JavaScript with garbage. Have to filter this out
-         var string = html.substring(html.indexOf("'append', ") + 10, html.lastIndexOf("$('#pro") - 3);
-         res.send(JSON.parse(string));
+         res.send(html);
       } else {
          res.send("Error : " + response.statusCode + "\n");
       }
