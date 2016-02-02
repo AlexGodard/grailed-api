@@ -22,6 +22,7 @@ var ListingSchema = new mongoose.Schema({
     itemAsDescribedScore: Number,
     fastShipperScore: Number,
     communicationScore: Number,
+    score: Number,
     location: String,
     heightAndWeight: String
   },

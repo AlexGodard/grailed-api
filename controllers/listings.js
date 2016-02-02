@@ -193,15 +193,15 @@ function parse(html, id, callback) {
    }
    var listing = {};
    listing.id = id;
-   listing.elapsedTime = $('.listing-metadata-list span').eq(1).text().trim();
-   listing.bumpedTime = $('.listing-metadata-list span').eq(3).text().trim();
+   listing.elapsedTime = $('.time').eq(0).text().trim();
+   listing.bumpedTime = $('.time').eq(1).text().trim();
    listing.photos = [];
    $('.listing-photo-item img').each(function(index, value) {
       listing.photos.push($(this).attr('src'));
    });
-   listing.title = $('.title').text().substr(0, $('.title').text().indexOf('|')).trim();
+   listing.title = $('.listing-title').text().trim();
    listing.designer = $('.designer a').text();
-   listing.size = $('.title').text().substr($('.title').text().indexOf('|') + 1).trim();
+   listing.size = $('.listing-size').text().substr(3, $('.listing-size').text().indexOf('/') - 3).trim();
 
    listing.description = $('.listing-description').html().substr($('.listing-description').html().indexOf('<p>'));
    listing.priceDrops = [];
@@ -210,9 +210,10 @@ function parse(html, id, callback) {
       // Rips off anything that is not a digit
       listing.salePrice = $('.price-drops').text().replace(/[^0-9]/g, '');
    } else {
-      $('.price-drops li').each(function(index, value) { // Price drops, not sold
+      $('.price-drop').each(function(index, value) { // Price drops, not sold
          listing.priceDrops.push($(this).text().trim().slice(1));
       });
+      listing.priceDrops.push($('.price').text().trim().slice(1));
    }
    listing.addedToFittingRoomCount = $('.listing-followers').text().replace(/[^0-9]/g, '');
    // Two possibilities : Fitting room + shipping text, or shipping text only
@@ -254,6 +255,7 @@ function parse(html, id, callback) {
    listing.seller.itemAsDescribedScore = $('.item-as-described').text().replace(/[^0-9./]/g, '').substr(0, $('.item-as-described').text().replace(/[^0-9./]/g, '').indexOf('/'));
    listing.seller.fastShipperScore = $('.fast-shipping').text().replace(/[^0-9./]/g, '').substr(0, $('.fast-shipping').text().replace(/[^0-9./]/g, '').indexOf('/'));
    listing.seller.communicationScore = $('.communication_average').text().replace(/[^0-9./]/g, '').substr(0, $('.communication_average').text().replace(/[^0-9./]/g, '').indexOf('/'));
+   listing.seller.score = $('.seller-score-top a').text().substr(0, $('.seller-score-top a').text().indexOf("/"));
    listing.seller.heightAndWeight = $('.dimensions').text().replace(/(?:\r\n|\r|\n)/g, ' ').trim();
    listing.seller.location = $('.user-location').text().trim();
 
