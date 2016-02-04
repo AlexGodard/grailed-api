@@ -56,7 +56,7 @@ router.get('/page/:number', function(req, res) {
          break;
       case 'high': queryString.sort = 'price';
          break;
-      case 'most': queryString.sort = 'nofollower';
+      case 'most': queryString.sort = 'followerno';
          break;
    }
    if (req.query.sorting == 'lowp')
