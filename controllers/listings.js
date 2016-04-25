@@ -44,7 +44,7 @@ router.get('/page/:number', function(req, res) {
       queryString['filters[designers][]'] = designers;
    }
 
-   queryString.category_page = req.params.number;
+   queryString.page = req.params.number;
    queryString.sort = req.query.sorting || 'price_updated_at';
 
    switch (req.query.sorting){
