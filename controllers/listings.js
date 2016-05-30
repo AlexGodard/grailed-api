@@ -215,7 +215,7 @@ function parse(html, id, callback) {
       });
       listing.priceDrops.push($('.price').text().trim().slice(1));
    }
-   listing.addedToFittingRoomCount = $('.listing-followers').text().replace(/[^0-9]/g, '');
+   listing.addedToFittingRoomCount = $('#listing-followers .count').text().replace(/[^0-9]/g, '');
    // Two possibilities : Fitting room + shipping text, or shipping text only
    var shippingText = $('.listing-shipping p').text();
    listing.shippingTo = shippingText.substring(shippingText.indexOf('to ') + 3, shippingText.indexOf(' All'));
