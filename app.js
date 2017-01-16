@@ -16,14 +16,6 @@ app.use(bodyParser.json());
 app.use(express.static(__dirname + '/public'));
 app.use(require('./controllers'));
 
-/*var j = schedule.scheduleJob('* * * * *', function() {
-  request('http://www.grailed.com/', function(error, response, html) {
-    if (!error && response.statusCode == 200) {
-
-    }
-  });
-});*/
-
 app.listen(port, function() {
   console.log("Listening on port " + port + "...");
 });

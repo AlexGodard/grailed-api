@@ -18,7 +18,6 @@ router.get('/designers/', function(req, res) {
             if (err) res.json({
                'errorMessage': err
             });
-            console.log("hello");
             res.send(data);
          });
       } else {
